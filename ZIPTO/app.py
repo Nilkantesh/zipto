@@ -12,7 +12,165 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
+mode = st.radio(
+    "Workspace",
+    ["ZIPTO Dashboard", "Upload & Analyse Data"],
+    horizontal=True
+)
+
+if mode == "Upload & Analyse Data":
+
+    st.title("Upload & Analyse Data")
+    st.write("Upload your own dataset to explore and analyse it.")
+
+    uploaded_file = st.file_uploader(
+        "Upload your dataset",
+        type=["csv", "xlsx"],
+        accept_multiple_files=False
+    )
+
+    if uploaded_file is not None:
+
+        try:
+            if uploaded_file.name.lower().endswith(".csv"):
+                df = pd.read_csv(uploaded_file)
+            else:
+                df = pd.read_excel(uploaded_file)
+
+        except Exception as e:
+            st.error(f"Unable to read file: {e}")
+            st.stop()
+
+        st.success("Dataset uploaded successfully!")
+
+        c1, c2, c3, c4 = st.columns(4)
+
+        c1.metric("Total Rows", len(df))
+        c2.metric("Total Columns", len(df.columns))
+        c3.metric("Missing Values", int(df.isnull().sum().sum()))
+        c4.metric("Duplicate Rows", int(df.duplicated().sum()))
+
+        tab1, tab2, tab3, tab4 = st.tabs([
+            "Data Preview",
+            "Data Quality",
+            "Statistics",
+            "Visualization"
+        ])
+
+        with tab1:
+            st.subheader("Dataset Preview")
+            st.dataframe(df, use_container_width=True)
+
+        with tab2:
+            st.subheader("Data Quality Report")
+
+            quality_report = pd.DataFrame({
+                "Column": df.columns,
+                "Data Type": df.dtypes.astype(str).values,
+                "Missing Values": df.isnull().sum().values,
+                "Unique Values": df.nunique().values
+            })
+
+            st.dataframe(
+                quality_report,
+                use_container_width=True
+            )
+
+            remove_duplicates = st.checkbox(
+                "Remove duplicate rows"
+            )
+
+            remove_missing = st.checkbox(
+                "Remove rows containing missing values"
+            )
+
+            cleaned_df = df.copy()
+
+            if remove_duplicates:
+                cleaned_df = cleaned_df.drop_duplicates()
+
+            if remove_missing:
+                cleaned_df = cleaned_df.dropna()
+
+            st.write("Rows after cleaning:", len(cleaned_df))
+
+            st.dataframe(
+                cleaned_df.head(100),
+                use_container_width=True
+            )
+
+            st.download_button(
+                "Download Cleaned Dataset",
+                cleaned_df.to_csv(index=False),
+                file_name="ZIPTO_cleaned_data.csv",
+                mime="text/csv"
+            )
+
+        with tab3:
+            st.subheader("Descriptive Statistics")
+
+            if not df.empty and len(df.columns) > 0:
+                st.dataframe(
+                    df.describe(include="all"),
+                    use_container_width=True
+                )
+            else:
+                st.info("The dataset is empty.")
+
+        with tab4:
+            st.subheader("Interactive Visualization")
+
+            numeric_columns = df.select_dtypes(
+                include="number"
+            ).columns.tolist()
+
+            chart_type = st.selectbox(
+                "Select Chart Type",
+                ["Bar", "Line", "Scatter", "Histogram", "Pie"]
+            )
+
+            if numeric_columns:
+
+                x = st.selectbox(
+                    "Select X Axis",
+                    df.columns.tolist()
+                )
+
+                y = st.selectbox(
+                    "Select Y Axis",
+                    numeric_columns
+                )
+
+                if chart_type == "Bar":
+                    fig = px.bar(df, x=x, y=y)
+
+                elif chart_type == "Line":
+                    fig = px.line(df, x=x, y=y)
+
+                elif chart_type == "Scatter":
+                    fig = px.scatter(df, x=x, y=y)
+
+                elif chart_type == "Histogram":
+                    fig = px.histogram(df, x=x)
+
+                else:
+                    fig = px.pie(df, names=x, values=y)
+
+                st.plotly_chart(
+                    fig,
+                    use_container_width=True
+                )
+
+            else:
+                st.info("No numeric columns available.")
+
+    else:
+        st.info("Upload a CSV or Excel file to begin.")
+
+    st.stop()
+
 ROOT = Path(__file__).resolve().parent / "output"
+
 
 GREEN = "#174b38"
 ORANGE = "#c66b39"
