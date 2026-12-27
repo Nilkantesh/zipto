@@ -1,9 +1,10 @@
-
+from advanced_analytics import render_advanced_analytics
 from pathlib import Path
 import pandas as pd
 import streamlit as st
 import plotly.express as px
 import plotly.graph_objects as go
+
 
 st.set_page_config(
     page_title="ZIPTO | Executive Intelligence",
@@ -14,9 +15,19 @@ st.set_page_config(
 
 mode = st.radio(
     "Workspace",
-    ["ZIPTO Dashboard", "Upload & Analyse Data"],
+    [
+        "ZIPTO Dashboard",
+        "Upload & Analyse Data",
+        "Advanced Analytics"
+    ],
     horizontal=True
 )
+
+if mode == "Advanced Analytics":
+
+    render_advanced_analytics()
+
+    st.stop()
 
 if mode == "Upload & Analyse Data":
 
