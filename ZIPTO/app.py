@@ -1083,7 +1083,3 @@ st.download_button(
     mime="text/csv"
 )
 
-st.caption(
-    "ZIPTO • India AI Open • Night Owl Analytics "
-    "• Historical study, not live delivery data"
-)
