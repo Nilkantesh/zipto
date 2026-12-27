@@ -1,0 +1,8 @@
+issue,rows_affected,rows_before,rows_after
+Exact duplicates,1133,340249,339116
+City spelling correction,102281,339116,339116
+UTC to IST conversion,102044,339116,339116
+Additional duplicate IDs,2569,339116,336547
+Test orders,900,336547,335647
+Refund transaction rows separated,10005,335647,325642
+Cancelled orders excluded,8661,325642,316981
